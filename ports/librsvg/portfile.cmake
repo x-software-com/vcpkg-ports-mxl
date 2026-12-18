@@ -1,34 +1,36 @@
-# port update requires rust/cargo
-
-string(REGEX REPLACE "^([0-9]*[.][0-9]*)[.].*" "\\1" MAJOR_MINOR "${VERSION}")
 
 # NOTE: Using GitHub mirror to avoid Anubis check failure on GNOME GitLab
 # https://github.com/microsoft/vcpkg/issues/48350
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO GNOME/librsvg
-    REF librsvg-gtk-${VERSION}
-    SHA512 1fe06d7e745a53f3aee7b1942f7551c5716ec6abf328fa395006a7aede9f4ef242d604d5f8069c397d86ec3ac095daf49b18b2b34abc67fdcd4a113207fd6a96
-    HEAD_REF master # branch name
-    PATCHES
-        fix-libxml2-2.13.5.patch
-        meson-pkgconfig-and-def-file.patch
+    REF refs/tags/${VERSION}
+    SHA512 874772963c5f03cfeddae9f4e7394da52fda2c7fc3d91e2b8bc0c3d61d4b0771ccc68b12745e957834e83229017d11cc7de9df1dece105305328fa822a623bc7
+    HEAD_REF master
 )
 
 vcpkg_configure_meson(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        "-Dtests=disabled"
-        "-Drsvg-convert=disabled"
-        "-Drsvg-view-3=disabled"
+        -Ddocs=disabled
+        -Drsvg-convert=disabled
+        -Dintrospection=disabled
+        -Dpixbuf-loader=enabled
+        -Dtests=false
+        -Dvala=disabled
     ADDITIONAL_BINARIES
         glib-mkenums='${CURRENT_HOST_INSTALLED_DIR}/tools/glib/glib-mkenums'
+        glib-genmarshal='${CURRENT_HOST_INSTALLED_DIR}/tools/glib/glib-genmarshal'
 )
 
 vcpkg_install_meson()
+
+file(REMOVE "${CURRENT_PACKAGES_DIR}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache")
+file(REMOVE "${CURRENT_PACKAGES_DIR}/debug/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache")
+
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
-file(COPY "${CURRENT_PORT_DIR}/unofficial-librsvg-config.cmake" DESTINATION "${CURRENT_PACKAGES_DIR}/share/unofficial-librsvg")
-file(COPY "${CURRENT_PORT_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
+
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING.LIB")

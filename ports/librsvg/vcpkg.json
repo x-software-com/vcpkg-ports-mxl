@@ -1,6 +1,6 @@
 {
   "name": "librsvg",
-  "version": "2.40.23",
+  "version": "2.62.1",
   "description": "A small library to render Scalable Vector Graphics (SVG)",
   "homepage": "https://gitlab.gnome.org/GNOME/librsvg",
   "license": "LGPL-2.0-or-later",
@@ -12,11 +12,6 @@
     {
       "name": "glib",
       "host": true
-    },
-    "libcroco",
-    {
-      "name": "libxml2",
-      "default-features": false
     },
     "pango",
     {
