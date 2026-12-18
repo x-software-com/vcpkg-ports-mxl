@@ -8,6 +8,9 @@ vcpkg_from_github(
       remove-uneeded-directories.patch
 )
 
+set(ENV{CFLAGS} "$ENV{CFLAGS} -D_GNU_SOURCE -D_DEFAULT_SOURCE")
+set(ENV{CXXFLAGS} "$ENV{CXXFLAGS} -D_GNU_SOURCE -D_DEFAULT_SOURCE")
+
 vcpkg_configure_meson(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
